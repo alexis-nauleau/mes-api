@@ -69,6 +69,42 @@ app.post("/monuments", (req, res) => {
   res.status(201).json(nouveau);
 });
 
+
+
+
+// PUT /monuments/:id : modifier un monument existant
+app.put("/monuments/:id", (req, res) => {
+
+  // 1. On cherche 
+  const id = Number(req.params.id);
+  const monument = monuments.find(m => m.id === id);
+
+  if (!monument) {
+    return res.status(404).json({ erreur: "Monument introuvable" });
+  }
+
+  // 2. On récupère 
+  const { nom, siecle } = req.body;
+
+  // 3. On ne modifie 
+  if (nom !== undefined) monument.nom = nom;
+  if (siecle !== undefined) monument.siecle = Number(siecle);
+
+  // 4. On renvoie 
+  res.json(monument);
+});
+
+
+
+
+
+
+
+
+
+
+
+
 app.listen(PORT, () => {
     console.log("Serveur lancé sur " + URL);
 
