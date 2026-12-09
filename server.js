@@ -1,8 +1,4 @@
 const express = require("express");
-
-// Outil intégré à Node pour lancer une commande du système
-const { exec } = require("child_process");
-
 const app = express();
 const PORT = 3000;
 const URL = `http://localhost:${PORT}`;
@@ -18,7 +14,17 @@ app.get("/", (req, res) => {
 });
 
 app.get("/monuments", (req, res) => {
-    res.json(monuments);
+
+  // On part de la liste complète
+  let resultat = monuments;
+
+  // Si l'adresse contient ?siecle=..., on filtre
+  if (req.query.siecle) {
+    const siecle = Number(req.query.siecle);
+    resultat = resultat.filter(m => m.siecle === siecle);
+  }
+
+  res.json(resultat);
 });
 // :id est une variable : /monuments/1, /monuments/2, /monuments/42...
 app.get("/monuments/:id", (req, res) => {
@@ -39,10 +45,5 @@ app.get("/monuments/:id", (req, res) => {
 app.listen(PORT, () => {
     console.log("Serveur lancé sur " + URL);
 
-    const commande =
-        process.platform === "win32" ? `start "" "${URL}/monuments"` :  // Windows
-            process.platform === "darwin" ? `open "${URL}/monuments"` :      // Mac
-                `xdg-open "${URL}/monuments"`;   // Linux
 
-    exec(commande);
 });
