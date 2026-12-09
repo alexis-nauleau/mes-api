@@ -99,7 +99,22 @@ app.put("/monuments/:id", (req, res) => {
 });
 
 //----------------DELETE--------------------
+app.delete("/monuments/:id", (req, res) => {
 
+  const id = Number(req.params.id);
+
+  // findIndex renvoie la POSITION du monument 
+  // ou -1 s'il n'est pas trouvé
+  const position = monuments.findIndex(m => m.id === id);
+
+  if (position === -1) {
+    return res.status(404).json({ erreur: "Monument introuvable" });
+  }
+  // On retire 1 élément à cette position
+  monuments.splice(position, 1);
+
+  res.status(204).end();
+});
 
 
 
