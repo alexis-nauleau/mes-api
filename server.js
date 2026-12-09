@@ -1,5 +1,7 @@
 const express = require("express");
 const app = express();
+// Permet à Express de lire le JSON envoyé par le client
+app.use(express.json());
 const PORT = 3000;
 const URL = `http://localhost:${PORT}`;
 
@@ -8,7 +10,7 @@ const monuments = [
     { id: 2, nom: "Château delphinal", siecle: 12 },
     { id: 3, nom: "Porte de la Loi", siecle: 14 },
 ];
-
+let prochainId = 4;
 app.get("/", (req, res) => {
     res.send("Bonjour, mon API fonctionne !");
 });
@@ -40,6 +42,31 @@ app.get("/monuments/:id", (req, res) => {
     }
 
     res.json(monument);
+});
+
+// POST /monuments : créer un nouveau monument
+app.post("/monuments", (req, res) => {
+
+  const { nom, siecle } = req.body;
+
+
+  if (!nom) {
+    return res.status(400).json({ erreur: "Le champ 'nom' est obligatoire" });
+  }
+
+
+  const nouveau = {
+    id: prochainId,
+    nom: nom,
+    siecle: Number(siecle),
+  };
+  prochainId++;
+
+  // On l'ajoute à la liste
+  monuments.push(nouveau);
+
+  // 201 = "créé", et on renvoie le monument avec son id
+  res.status(201).json(nouveau);
 });
 
 app.listen(PORT, () => {
