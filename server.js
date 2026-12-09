@@ -10,7 +10,11 @@ const monuments = [
     { id: 2, nom: "Château delphinal", siecle: 12 },
     { id: 3, nom: "Porte de la Loi", siecle: 14 },
 ];
+
+
 let prochainId = 4;
+
+//----------------GET--------------------
 app.get("/", (req, res) => {
     res.send("Bonjour, mon API fonctionne !");
 });
@@ -44,7 +48,7 @@ app.get("/monuments/:id", (req, res) => {
     res.json(monument);
 });
 
-// POST /monuments : créer un nouveau monument
+//----------------POST--------------------
 app.post("/monuments", (req, res) => {
 
   const { nom, siecle } = req.body;
@@ -72,7 +76,7 @@ app.post("/monuments", (req, res) => {
 
 
 
-// PUT /monuments/:id : modifier un monument existant
+//----------------PUT--------------------
 app.put("/monuments/:id", (req, res) => {
 
   // 1. On cherche 
@@ -94,7 +98,7 @@ app.put("/monuments/:id", (req, res) => {
   res.json(monument);
 });
 
-
+//----------------DELETE--------------------
 
 
 
