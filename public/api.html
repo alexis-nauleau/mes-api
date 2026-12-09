@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Mon API – Monuments</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 800px; margin: 40px auto; padding: 0 16px; }
+    table { width: 100%; border-collapse: collapse; margin: 16px 0; }
+    th, td { padding: 8px; border-bottom: 1px solid #ddd; text-align: left; }
+    form { display: flex; gap: 8px; flex-wrap: wrap; padding: 16px; background: #f4f4f4; border-radius: 8px; }
+    input, button { padding: 8px; font-size: 15px; }
+    .verbe { font-family: monospace; font-size: 13px; font-weight: bold; padding: 2px 6px; border-radius: 4px; color: #fff; }
+    .get { background: #2e7d32; } .post { background: #1565c0; }
+    .put { background: #ef6c00; } .delete { background: #c62828; }
+    #journal { font-family: monospace; font-size: 13px; background: #1e1e1e; color: #ddd; padding: 12px; border-radius: 8px; min-height: 60px; }
+    .erreur { color: #ff8a80; }
+  </style>
+</head>
+<body>
+
+  <p><a href="/">← Accueil</a></p>
+  <h1>API Monuments</h1>
+
+  <h2>Liste <span class="verbe get">GET</span></h2>
+  <table>
+    <thead><tr><th>id</th><th>Nom</th><th>Siècle</th><th>Actions</th></tr></thead>
+    <tbody id="liste"></tbody>
+  </table>
+
+  <!-- CREATE / UPDATE : le même formulaire sert aux deux -->
+  <h2 id="titre-form">Ajouter <span class="verbe post">POST</span></h2>
+  <form id="formulaire">
+    <input id="nom" placeholder="Nom du monument" required>
+    <input id="siecle" type="number" placeholder="Siècle">
+    <button type="submit" id="valider">Ajouter</button>
+    <button type="button" id="annuler" hidden>Annuler</button>
+  </form>
+
+  <!-- Ce qui se passe "sous le capot" -->
+  <h2>Journal des requêtes</h2>
+  <div id="journal"></div>
+
+<script>
+  // null = on ajoute ; un nombre = on modifie le monument qui a cet id
+  let idEnEdition = null;
+
+  // Écrit une ligne dans le journal (la plus récente en haut)
+  function journal(methode, url, statut) {
+    const ligne = document.createElement("div");
+    ligne.textContent = `${methode} ${url} → ${statut}`;
+    if (statut >= 400) ligne.className = "erreur";
+    document.getElementById("journal").prepend(ligne);
+  }
+
+  /* ---------- READ ---------- */
+  async function charger() {
+    const r = await fetch("/monuments");
+    journal("GET", "/monuments", r.status);
+    const monuments = await r.json();
+
+    const tbody = document.getElementById("liste");
+    tbody.innerHTML = "";
+
+    for (const m of monuments) {
+      const tr = document.createElement("tr");
+
+      // textContent : le texte s'affiche tel quel, jamais interprété comme du HTML
+      for (const valeur of [m.id, m.nom, m.siecle]) {
+        const td = document.createElement("td");
+        td.textContent = valeur ?? "";
+        tr.appendChild(td);
+      }
+
+      const actions = document.createElement("td");
+
+      const boutonModifier = document.createElement("button");
+      boutonModifier.textContent = "Modifier";
+      boutonModifier.onclick = () => preparerModification(m);
+
+      const boutonSupprimer = document.createElement("button");
+      boutonSupprimer.textContent = "Supprimer";
+      boutonSupprimer.onclick = () => supprimer(m.id);
+
+      actions.append(boutonModifier, " ", boutonSupprimer);
+      tr.appendChild(actions);
+      tbody.appendChild(tr);
+    }
+  }
+
+  /* ---------- CREATE et UPDATE ---------- */
+  document.getElementById("formulaire").addEventListener("submit", async (e) => {
+    e.preventDefault(); // empêche le rechargement de la page
+
+    const donnees = {
+      nom: document.getElementById("nom").value,
+      siecle: document.getElementById("siecle").value,
+    };
+
+    // Même formulaire, deux requêtes possibles
+    const methode = idEnEdition === null ? "POST" : "PUT";
+    const url = idEnEdition === null ? "/monuments" : `/monuments/${idEnEdition}`;
+
+    const r = await fetch(url, {
+      method: methode,
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(donnees),
+    });
+    journal(methode, url, r.status);
+
+    reinitialiser();
+    charger();
+  });
+
+  // Remplit le formulaire avec le monument choisi et passe en mode "modifier"
+  function preparerModification(m) {
+    idEnEdition = m.id;
+    document.getElementById("nom").value = m.nom;
+    document.getElementById("siecle").value = m.siecle ?? "";
+    document.getElementById("titre-form").innerHTML =
+      `Modifier le n°${Number(m.id)} <span class="verbe put">PUT</span>`;
+    document.getElementById("valider").textContent = "Enregistrer";
+    document.getElementById("annuler").hidden = false;
+  }
+
+  // Remet le formulaire en mode "ajouter"
+  function reinitialiser() {
+    idEnEdition = null;
+    document.getElementById("formulaire").reset();
+    document.getElementById("titre-form").innerHTML = `Ajouter <span class="verbe post">POST</span>`;
+    document.getElementById("valider").textContent = "Ajouter";
+    document.getElementById("annuler").hidden = true;
+  }
+  document.getElementById("annuler").addEventListener("click", reinitialiser);
+
+  /* ---------- DELETE ---------- */
+  async function supprimer(id) {
+    if (!confirm(`Supprimer le monument n°${id} ?`)) return;
+    const url = `/monuments/${id}`;
+    const r = await fetch(url, { method: "DELETE" });
+    journal("DELETE", url, r.status);
+    charger();
+  }
+
+  // Au chargement de la page
+  charger();
+</script>
+</body>
+</html>

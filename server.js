@@ -1,7 +1,13 @@
 const express = require("express");
 const app = express();
+
 // Permet à Express de lire le JSON envoyé par le client
 app.use(express.json());
+
+// (public/api.html sera accessible à l'adresse /api.html)
+app.use(express.static("public"));
+
+
 const PORT = 3000;
 const URL = `http://localhost:${PORT}`;
 
@@ -16,7 +22,11 @@ let prochainId = 4;
 
 //----------------GET--------------------
 app.get("/", (req, res) => {
-    res.send("Bonjour, mon API fonctionne !");
+  res.send(`
+    <h1>Bonjour, mon API fonctionne !</h1>
+    <p><a href="/api.html">Gérer les monuments</a></p>
+    <p><a href="/monuments">Voir le JSON brut</a></p>
+  `);
 });
 
 app.get("/monuments", (req, res) => {
